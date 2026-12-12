@@ -1,0 +1,14 @@
+[project]
+name = "comfyui-selflift-offline"
+description = "Offline-ready, memory-guarded repackaging of comfyui-SelfLift with zero startup pip/network side effects and preflight RAM/VRAM OOM guards."
+version = "1.0.1"
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/allenflux/comfyui-selflift-offline"
+Upstream = "https://github.com/facok/comfyui-SelfLift.git"
+
+[tool.comfy]
+PublisherId = "thirdparty"
+DisplayName = "comfyui-SelfLift (Offline)"
+Icon = ""

@@ -1,25 +1,20 @@
-# SelfLift
+<h1 align="center"><img width="100%" src="docs-cn/art/header.svg" alt="SelfLift · 先以低分辨率构图，再恢复原尺寸去噪"></h1>
+
+<p align="center"><a href="#catalog"><img src="docs-cn/art/catalog.svg" alt="节点索引" width="144"></a>　<a href="#install"><img src="docs-cn/art/setup.svg" alt="安装指南" width="144"></a></p>
 
 SelfLift 让采样器先在低分辨率下确定构图，再回到目标尺寸完成去噪。除了图像采样，还提供实验性的 MiniMax H3 音视频采样路径。
 
-[节点索引](#catalog)　·　[打包说明](PACKAGING.md)　·　[原版说明](#original)
-
 ## 使用示例
 
-```mermaid
-flowchart LR
-    A["准备目标尺寸的潜变量"] --> B["低分辨率采样确定构图"] --> C["切回目标尺寸去噪"] --> D["解码检查画面细节"]
-    style A fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-    style B fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95
-    style C fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95
-    style D fill:#ccfbf1,stroke:#0d9488,color:#134e4a
-```
+![准备目标尺寸的潜变量 → 低分辨率采样确定构图 → 切回目标尺寸去噪 → 解码检查画面细节](docs-cn/art/workflow.svg)
+
+<a name="install"></a>
 
 ## 安装与定位
 
 接口参考版本 **1.0.3**　·　**3** 个节点　·　部署基线 **Linux x86_64 / Python 3.12 / ComfyUI 0.48.1**
 
-在已配置对应 Registry 的 ComfyUI 环境中，使用以下命令安装指定版本。`--no-deps` 会跳过依赖安装，运行时使用镜像和包内提供的依赖。
+配置好对应的 Registry 后，执行以下命令。`--no-deps` 会跳过依赖安装，运行时使用镜像和包内提供的依赖。
 
 ```bash
 comfy node install comfyui-selflift-offline@1.0.3 --mode local --no-deps --exit-on-fail
@@ -31,7 +26,7 @@ comfy node install comfyui-selflift-offline@1.0.3 --mode local --no-deps --exit-
 
 ## 节点索引
 
-点击节点名查看接线图。蓝色表示必填项，橙色表示可选项，绿色表示输出。`COMBO` 表示下拉选择。端口较多时，图中每组展示前四项，完整顺序见图下方的表格。
+点击节点名查看接线图。实线表示必填输入或输出，虚线表示可选输入。`COMBO` 表示下拉选择。端口较多时，图中每组展示前四项，完整顺序见图下方的表格。
 
 | 节点接线图 | 工作流 class_type | 必填 / 可选 | 输出类型 |
 |:---|:---|---:|:---|
@@ -45,15 +40,7 @@ comfy node install comfyui-selflift-offline@1.0.3 --mode local --no-deps --exit-
 
 工作流标识 `SelfLiftH3TST`　·　菜单 `selflift`
 
-```mermaid
-flowchart LR
-    N["H3 Temporal State Transport (TST)"]
-    A["model · MODEL<br/>tau · FLOAT<br/>log_diagnostics · BOOLEAN"] -->|必填| N
-    N -->|输出| Z["MODEL"]
-    style N fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95
-    style A fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-    style Z fill:#ccfbf1,stroke:#0d9488,color:#134e4a
-```
+![H3 Temporal State Transport (TST) · 接线图](docs-cn/art/node-001.svg)
 
 | 方向 | 端口或参数 | 数据类型 | 说明或取值 |
 |:---|:---|:---|:---|
@@ -68,17 +55,7 @@ flowchart LR
 
 工作流标识 `SelfLiftImageSampler`　·　菜单 `selflift`
 
-```mermaid
-flowchart LR
-    N["SelfLift Progressive Sampler (Image)"]
-    A["model · MODEL<br/>positive · CONDITIONING<br/>negative · CONDITIONING<br/>vae · VAE<br/>另有 11 项"] -->|必填| N
-    B["model_hires · MODEL"] -->|可选| N
-    N -->|输出| Z["LATENT"]
-    style N fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95
-    style A fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-    style B fill:#fef3c7,stroke:#d97706,color:#78350f
-    style Z fill:#ccfbf1,stroke:#0d9488,color:#134e4a
-```
+![SelfLift Progressive Sampler (Image) · 接线图](docs-cn/art/node-002.svg)
 
 | 方向 | 端口或参数 | 数据类型 | 说明或取值 |
 |:---|:---|:---|:---|
@@ -106,17 +83,7 @@ flowchart LR
 
 工作流标识 `SelfLiftH3Sampler`　·　菜单 `selflift`
 
-```mermaid
-flowchart LR
-    N["SelfLift Progressive Sampler (MiniMax H3)"]
-    A["model · MODEL<br/>positive · CONDITIONING<br/>negative · CONDITIONING<br/>vae · VAE<br/>另有 11 项"] -->|必填| N
-    B["model_hires · MODEL<br/>highres_tiling · BOOLEAN<br/>upscaler_unload · BOOLEAN"] -->|可选| N
-    N -->|输出| Z["LATENT"]
-    style N fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95
-    style A fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-    style B fill:#fef3c7,stroke:#d97706,color:#78350f
-    style Z fill:#ccfbf1,stroke:#0d9488,color:#134e4a
-```
+![SelfLift Progressive Sampler (MiniMax H3) · 接线图](docs-cn/art/node-003.svg)
 
 | 方向 | 端口或参数 | 数据类型 | 说明或取值 |
 |:---|:---|:---|:---|
@@ -139,6 +106,10 @@ flowchart LR
 | 可选 | `highres_tiling` | `BOOLEAN` | 布尔值 |
 | 可选 | `upscaler_unload` | `BOOLEAN` | 布尔值 |
 | 输出 1 | `LATENT` | `LATENT` | 潜空间样本 |
+
+## 参考资料
+
+[打包说明](PACKAGING.md)　 / 　[原版说明](#original)
 
 <a name="original"></a>
 

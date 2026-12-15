@@ -1,42 +1,62 @@
-<h1 align="center"><img width="100%" src="docs-cn/art/header.svg" alt="SelfLift · 先以低分辨率构图，再恢复原尺寸去噪"></h1>
+# SelfLift
 
-<p align="center"><a href="#catalog"><img src="docs-cn/art/catalog.svg" alt="节点索引" width="144"></a>　<a href="#install"><img src="docs-cn/art/setup.svg" alt="安装指南" width="144"></a></p>
+简体中文 · [English](README.en.md)
 
-SelfLift 让采样器先在低分辨率下确定构图，再回到目标尺寸完成去噪。除了图像采样，还提供实验性的 MiniMax H3 音视频采样路径。
+## 简介
 
-## 使用示例
+SelfLift 让采样器先在低分辨率下确定构图，再回到目标尺寸完成去噪。
 
-![准备目标尺寸的潜变量 → 低分辨率采样确定构图 → 切回目标尺寸去噪 → 解码检查画面细节](docs-cn/art/workflow.svg)
+**主要功能**
+
+- 用 `lowres_scale` 设置首段采样分辨率
+- 在 `transition_step` 指定的步数切换至高分辨率
+- 高分辨率阶段可单独指定 `model_hires`
+
+<a name="catalog"></a>
+
+[查看全部 3 个节点及接线图](#ports)
+
+## 示例
+
+<details>
+<summary>先定构图再细化画面</summary>
+
+相关节点　[SelfLift Progressive Sampler (Image)](#node-2)
+
+![先定构图再细化画面](docs-cn/art/workflow.svg)
+
+![SelfLift Progressive Sampler (Image) 接线图](docs-cn/art/node-002.svg)
+
+</details>
+
+## ComfyUI 工作流
+
+在画布上添加 [SelfLift Progressive Sampler (Image)](#node-2)。
+
+先用较低分辨率确定画面布局，再切换到目标尺寸补足细节。固定随机种子，调整切换步数，观察主体位置和边缘纹理的变化。
 
 <a name="install"></a>
 
-## 安装与定位
+## 安装
 
-接口参考版本 **1.0.3**　·　**3** 个节点　·　部署基线 **Linux x86_64 / Python 3.12 / ComfyUI 0.48.1**
-
-配置好对应的 Registry 后，执行以下命令。`--no-deps` 会跳过依赖安装，运行时使用镜像和包内提供的依赖。
+先安装 [ComfyUI](https://github.com/Comfy-Org/ComfyUI) 和 `comfy-cli`，将 CLI 指向提供此版本的 Registry。
 
 ```bash
 comfy node install comfyui-selflift-offline@1.0.3 --mode local --no-deps --exit-on-fail
 ```
 
-重启 ComfyUI 后，在画布上双击并搜索 **H3 Temporal State Transport (TST)**。导入 API 工作流时，用下表中的 `class_type` 核对节点标识。
+`--no-deps` 会跳过依赖安装，运行时使用镜像和包中已有的依赖。重启 ComfyUI 后，双击画布搜索 `SelfLift Progressive Sampler (Image)`。
 
-<a name="catalog"></a>
+参考环境为 Linux x86_64、Python 3.12 和 ComfyUI 0.48.1。
 
-## 节点索引
+<a name="ports"></a>
 
-点击节点名查看接线图。实线表示必填输入或输出，虚线表示可选输入。`COMBO` 表示下拉选择。端口较多时，图中每组展示前四项，完整顺序见图下方的表格。
-
-| 节点接线图 | 工作流 class_type | 必填 / 可选 | 输出类型 |
-|:---|:---|---:|:---|
-| [H3 Temporal State Transport (TST)](#node-1) | `SelfLiftH3TST` | 3 / 0 | `MODEL` |
-| [SelfLift Progressive Sampler (Image)](#node-2) | `SelfLiftImageSampler` | 15 / 1 | `LATENT` |
-| [SelfLift Progressive Sampler (MiniMax H3)](#node-3) | `SelfLiftH3Sampler` | 15 / 3 | `LATENT` |
+## 参数与接线图
 
 <a name="node-1"></a>
 
-### H3 Temporal State Transport (TST)
+<details>
+<summary>H3 Temporal State Transport (TST)</summary>
 
 工作流标识 `SelfLiftH3TST`　·　菜单 `selflift`
 
@@ -49,9 +69,12 @@ comfy node install comfyui-selflift-offline@1.0.3 --mode local --no-deps --exit-
 | 必填 | `log_diagnostics` | `BOOLEAN` | 布尔值 |
 | 输出 1 | `MODEL` | `MODEL` | 扩散模型 |
 
+</details>
+
 <a name="node-2"></a>
 
-### SelfLift Progressive Sampler (Image)
+<details>
+<summary>SelfLift Progressive Sampler (Image)</summary>
 
 工作流标识 `SelfLiftImageSampler`　·　菜单 `selflift`
 
@@ -77,9 +100,12 @@ comfy node install comfyui-selflift-offline@1.0.3 --mode local --no-deps --exit-
 | 可选 | `model_hires` | `MODEL` | 扩散模型 |
 | 输出 1 | `LATENT` | `LATENT` | 潜空间样本 |
 
+</details>
+
 <a name="node-3"></a>
 
-### SelfLift Progressive Sampler (MiniMax H3)
+<details>
+<summary>SelfLift Progressive Sampler (MiniMax H3)</summary>
 
 工作流标识 `SelfLiftH3Sampler`　·　菜单 `selflift`
 
@@ -107,13 +133,13 @@ comfy node install comfyui-selflift-offline@1.0.3 --mode local --no-deps --exit-
 | 可选 | `upscaler_unload` | `BOOLEAN` | 布尔值 |
 | 输出 1 | `LATENT` | `LATENT` | 潜空间样本 |
 
-## 参考资料
+</details>
 
-[打包说明](PACKAGING.md)　 / 　[原版说明](#original)
+---
+
+[打包说明](PACKAGING.md)
 
 <a name="original"></a>
-
-## 原版说明
 
 <details>
 <summary>展开查看原有文档、来源与版本说明</summary>
